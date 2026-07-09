@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AL AZHA Sales</title>
+<style>
+:root {
+  --primary: #0F172A;
+  --secondary: #1E293B;
+  --accent: #3B82F6;
+  --accent2: #10B981;
+  --gold: #F59E0B;
+  --danger: #EF4444;
+  --text: #F8FAFC;
+  --text2: #94A3B8;
+  --card: #1E293B;
+  --border: #334155;
+  --bg: #0F172A;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* SPLASH */
+.splash {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  background:linear-gradient(135deg,#0F172A,#1E3A5F);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:9999;
+}
+.splash-logo { font-size:42px; font-weight:900; letter-spacing:3px; margin-bottom:8px; }
+.splash-logo .al { color:white; }
+.splash-logo .azha { color:#3B82F6; }
+.splash-tagline { font-size:12px; color:#64748B; letter-spacing:4px; margin-bottom:48px; }
+.splash-bar { width:200px; height:3px; background:#1E293B; border-radius:2px; overflow:hidden; }
+.splash-progress { height:100%; background:linear-gradient(90deg,#3B82F6,#10B981); border-radius:2px; animation:progress 1.5s ease-in-out forwards; }
+@keyframes progress { from{width:0} to{width:100%} }
+
+/* LOGIN */
+.login-screen {
+  display:none; min-height:100vh;
+  background:linear-gradient(135deg,#0F172A 0%,#1E3A5F 100%);
+  align-items:center; justify-content:center; padding:24px;
+  flex-direction:column;
+}
+.login-screen.show { display:flex; }
+
+.login-header { text-align:center; margin-bottom:40px; }
+.login-logo { font-size:36px; font-weight:900; letter-spacing:2px; }
+.login-logo .al { color:white; }
+.login-logo .azha { color:#3B82F6; }
+.login-company { font-size:11px; color:#64748B; letter-spacing:3px; margin-top:4px; }
+.login-divider { width:60px; height:2px; background:linear-gradient(90deg,#3B82F6,#10B981); margin:16px auto; border-radius:2px; }
+
+.login-card {
+  background:#1E293B; border-radius:20px; padding:32px;
+  width:100%; max-width:360px;
+  border:1px solid #334155;
+  box-shadow:0 25px 50px rgba(0,0,0,0.5);
+}
+.login-card h2 { font-size:20px; font-weight:700; margin-bottom:6px; }
+.login-card p { font-size:13px; color:#64748B; margin-bottom:24px; }
+
+.input-group { margin-bottom:16px; }
+.input-group label { display:block; font-size:12px; font-weight:600; color:#94A3B8; margin-bottom:8px; letter-spacing:0.5px; }
+.input-group select, .input-group input {
+  width:100%; padding:14px 16px;
+  background:#0F172A; border:1px solid #334155;
+  border-radius:12px; font-size:15px; color:white;
+  transition:border-color 0.2s;
+}
+.input-group select:focus, .input-group input:focus { outline:none; border-color:#3B82F6; }
+.input-group select option { background:#1E293B; }
+
+.btn-primary {
+  width:100%; padding:15px;
+  background:linear-gradient(135deg,#3B82F6,#2563EB);
+  color:white; border:none; border-radius:12px;
+  font-size:16px; font-weight:700; cursor:pointer;
+  margin-top:8px; letter-spacing:0.5px;
+  box-shadow:0 4px 15px rgba(59,130,246,0.4);
+  transition:transform 0.1s;
+}
+.btn-primary:active { transform:scale(0.98); }
+.login-error { color:#EF4444; font-size:13px; text-align:center; margin-top:12px; display:none; }
+
+.login-footer { margin-top:32px; text-align:center; font-size:12px; color:#334155; }
+
+/* APP */
+.app-screen { display:none; }
+.app-screen.show { display:block; }
+
+/* HEADER */
+.app-header {
+  background:#1E293B; padding:14px 20px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid #334155; position:sticky; top:0; z-index:100;
+}
+.header-brand { font-size:18px; font-weight:800; }
+.header-brand .al { color:white; }
+.header-brand .azha { color:#3B82F6; }
+.header-right { display:flex; align-items:center; gap:10px; }
+.user-chip {
+  background:#0F172A; border:1px solid #334155;
+  border-radius:20px; padding:5px 12px;
+  font-size:12px; color:#94A3B8; font-weight:500;
+}
+.user-chip span { color:#3B82F6; font-weight:700; }
+.btn-logout {
+  background:none; border:1px solid #334155; color:#64748B;
+  border-radius:8px; padding:5px 10px; font-size:11px; cursor:pointer;
+}
+
+/* NAV */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:#1E293B; border-top:1px solid #334155;
+  display:flex; z-index:100;
+}
+.nav-item {
+  flex:1; padding:12px 4px; background:none; border:none;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  color:#475569; cursor:pointer; transition:color 0.2s; font-size:11px;
+}
+.nav-item.active { color:#3B82F6; }
+.nav-item .nav-icon { font-size:20px; }
+
+/* PAGES */
+.page { display:none; padding:16px; padding-bottom:80px; }
+.page.active { display:block; }
+
+/* CARDS */
+.card {
+  background:#1E293B; border-radius:16px; padding:20px;
+  border:1px solid #334155; margin-bottom:14px;
+}
+.card-title { font-size:13px; font-weight:600; color:#64748B; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px; }
+.card-value { font-size:28px; font-weight:800; color:white; }
+.card-sub { font-size:12px; color:#64748B; margin-top:4px; }
+
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.stat-card {
+  background:#1E293B; border-radius:14px; padding:16px;
+  border:1px solid #334155;
+}
+.stat-label { font-size:11px; color:#64748B; margin-bottom:6px; font-weight:600; letter-spacing:0.5px; }
+.stat-value { font-size:22px; font-weight:800; }
+.stat-value.blue { color:#3B82F6; }
+.stat-value.green { color:#10B981; }
+.stat-value.gold { color:#F59E0B; }
+.stat-value.red { color:#EF4444; }
+
+/* PROGRESS */
+.progress-section { margin-bottom:20px; }
+.progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.progress-label { font-size:13px; font-weight:600; color:#94A3B8; }
+.progress-pct { font-size:13px; font-weight:700; color:#3B82F6; }
+.progress-bar { height:8px; background:#0F172A; border-radius:4px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:4px; transition:width 0.5s ease; }
+.progress-fill.blue { background:linear-gradient(90deg,#3B82F6,#60A5FA); }
+.progress-fill.green { background:linear-gradient(90deg,#10B981,#34D399); }
+.progress-fill.gold { background:linear-gradient(90deg,#F59E0B,#FCD34D); }
+
+/* COMMISSION BOX */
+.commission-box {
+  background:linear-gradient(135deg,#065F46,#047857);
+  border-radius:16px; padding:20px; margin-bottom:16px;
+  border:1px solid #10B981;
+}
+.commission-box .label { font-size:12px; color:#6EE7B7; font-weight:600; letter-spacing:0.5px; }
+.commission-box .amount { font-size:32px; font-weight:900; color:white; margin:4px 0; }
+.commission-box .sub { font-size:12px; color:#6EE7B7; }
+
+.target-box {
+  background:linear-gradient(135deg,#1E3A5F,#1E40AF);
+  border-radius:16px; padding:20px; margin-bottom:16px;
+  border:1px solid #3B82F6;
+}
+.target-box .label { font-size:12px; color:#93C5FD; font-weight:600; letter-spacing:0.5px; }
+.target-box .amount { font-size:32px; font-weight:900; color:white; margin:4px 0; }
+.target-box .sub { font-size:12px; color:#93C5FD; }
+
+.warning-box {
+  background:linear-gradient(135deg,#451A03,#92400E);
+  border-radius:16px; padding:16px; margin-bottom:16px;
+  border:1px solid #F59E0B;
+  display:flex; align-items:center; gap:12px;
+}
+.warning-box .icon { font-size:24px; }
+.warning-box .text { font-size:13px; color:#FCD34D; line-height:1.5; }
+
+/* FORM */
+.form-section { margin-bottom:16px; }
+.form-label { display:block; font-size:12px; font-weight:600; color:#64748B; margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase; }
+.form-input {
+  width:100%; padding:14px 16px;
+  background:#0F172A; border:1px solid #334155;
+  border-radius:12px; font-size:15px; color:white;
+  transition:border-color 0.2s;
+}
+.form-input:focus { outline:none; border-color:#3B82F6; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.profit-preview {
+  background:#0F172A; border-radius:12px; padding:16px;
+  border:1px solid #334155; margin-top:12px; display:none;
+}
+.profit-preview .p-label { font-size:12px; color:#64748B; margin-bottom:4px; }
+.profit-preview .p-value { font-size:24px; font-weight:800; }
+.profit-preview .p-value.positive { color:#10B981; }
+.profit-preview .p-value.negative { color:#EF4444; }
+
+.btn-submit {
+  width:100%; padding:16px;
+  background:linear-gradient(135deg,#10B981,#059669);
+  color:white; border:none; border-radius:12px;
+  font-size:16px; font-weight:700; cursor:pointer;
+  margin-top:16px; letter-spacing:0.5px;
+  box-shadow:0 4px 15px rgba(16,185,129,0.4);
+}
+
+/* HISTORY */
+.history-filters { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px; }
+.filter-btn { padding:7px 16px; background:#1E293B; border:1px solid #334155; border-radius:20px; color:#64748B; font-size:12px; cursor:pointer; white-space:nowrap; font-weight:600; }
+.filter-btn.active { background:#3B82F6; border-color:#3B82F6; color:white; }
+
+.invoice-card {
+  background:#1E293B; border-radius:14px; padding:16px;
+  border:1px solid #334155; margin-bottom:10px;
+  border-left:3px solid #3B82F6;
+}
+.invoice-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+.invoice-no { font-size:13px; font-weight:700; color:#3B82F6; }
+.invoice-date { font-size:11px; color:#475569; }
+.invoice-item { font-size:14px; font-weight:600; color:white; margin-bottom:8px; }
+.invoice-bottom { display:flex; justify-content:space-between; }
+.invoice-prices { font-size:11px; color:#64748B; }
+.invoice-profit { font-size:16px; font-weight:800; color:#10B981; }
+
+/* MANAGEMENT */
+.staff-tab { display:flex; gap:8px; margin-bottom:16px; }
+.staff-btn { flex:1; padding:10px; background:#1E293B; border:1px solid #334155; border-radius:10px; color:#64748B; font-size:13px; cursor:pointer; font-weight:600; text-align:center; }
+.staff-btn.active { background:#3B82F6; border-color:#3B82F6; color:white; }
+
+.month-selector { margin-bottom:16px; }
+
+/* NOTIFICATION */
+.notif-banner {
+  background:linear-gradient(135deg,#451A03,#92400E);
+  border-radius:12px; padding:14px 16px;
+  border:1px solid #F59E0B; margin-bottom:14px;
+  display:none;
+}
+.notif-banner.show { display:block; }
+.notif-text { font-size:13px; color:#FCD34D; line-height:1.6; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+  background:#1E293B; color:white; padding:12px 24px;
+  border-radius:24px; font-size:13px; font-weight:600;
+  z-index:2000; display:none; border:1px solid #334155;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  white-space:nowrap;
+}
+.toast.show { display:block; animation:toastAnim 2.5s ease; }
+@keyframes toastAnim {
+  0%{opacity:0;transform:translateX(-50%) translateY(10px)}
+  20%{opacity:1;transform:translateX(-50%) translateY(0)}
+  80%{opacity:1}
+  100%{opacity:0}
+}
+
+.section-title { font-size:16px; font-weight:800; color:white; margin-bottom:14px; }
+.empty-state { text-align:center; padding:48px 20px; }
+.empty-icon { font-size:48px; margin-bottom:12px; }
+.empty-text { color:#475569; font-size:14px; }
+
+.credit { position:fixed; bottom:68px; width:100%; text-align:center; font-size:11px; color:#1E293B; pointer-events:none; z-index:50; font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-logo"><span class="al">AL </span><span class="azha">AZHA</span></div>
+  <div class="splash-tagline">SALES & COMMISSION TRACKER</div>
+  <div class="splash-bar"><div class="splash-progress"></div></div>
+</div>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-header">
+    <div class="login-logo"><span class="al">AL </span><span class="azha">AZHA</span></div>
+    <div class="login-company">COMPUTER TRADING LLC · DUBAI</div>
+    <div style="font-size:10px;color:#3B82F6;letter-spacing:3px;margin-top:4px;">SALES & COMMISSION TRACKER</div>
+    <div class="login-divider"></div>
+  </div>
+  <div class="login-card">
+    <h2>Welcome Back</h2>
+    <p>Sign in to your sales dashboard</p>
+    <div class="input-group">
+      <label>SELECT USER</label>
+      <select id="login-user">
+        <option value="">-- Select --</option>
+        <optgroup label="Management">
+          <option value="MANAGEMENT">Management</option>
+        </optgroup>
+        <optgroup label="Sales Team">
+          <option value="NIYAS">Niyas Babu</option>
+          <option value="FAISAL">Faisal</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>PASSWORD</label>
+      <input type="password" id="login-pass" placeholder="Enter your password" inputmode="numeric" maxlength="6">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+    <div class="login-error" id="login-error">❌ Invalid credentials. Try again.</div>
+  </div>
+  <div class="login-footer">by Noushad Omar · Al Azha Computer Trading LLC</div>
+</div>
+
+<!-- APP -->
+<div class="app-screen" id="app-screen">
+  <div class="app-header">
+    <div><div class="header-brand"><span class="al">AL </span><span class="azha">AZHA</span></div><div style="font-size:9px;color:#475569;letter-spacing:1px;">SALES & COMMISSION TRACKER</div></div>
+    <div class="header-right">
+      <div class="user-chip">👤 <span id="user-name-badge">User</span></div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="notif-banner" id="notif-banner">
+      <div class="notif-text" id="notif-text"></div>
+    </div>
+
+    <div id="staff-dashboard"></div>
+    <div id="mgmt-dashboard" style="display:none"></div>
+  </div>
+
+  <!-- ADD INVOICE -->
+  <div id="page-add" class="page">
+    <div class="card">
+      <div class="section-title">📋 New Invoice Entry</div>
+      <div class="form-section">
+        <label class="form-label">Invoice Number</label>
+        <input class="form-input" type="text" id="inv-no" placeholder="e.g. INV-2026-001">
+      </div>
+      <div class="form-section">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" id="inv-date">
+      </div>
+      <div class="form-section">
+        <label class="form-label">Items <span style="color:#475569;font-weight:400">(Optional)</span></label>
+        <div id="items-container">
+          <div class="item-row" style="display:grid;grid-template-columns:1fr 60px 32px;gap:8px;margin-bottom:8px;align-items:center;">
+            <input class="form-input" type="text" placeholder="Product name" style="padding:10px 12px;">
+            <input class="form-input" type="number" placeholder="Qty" min="1" inputmode="numeric" style="padding:10px 8px;text-align:center;">
+            <button onclick="removeItem(this)" style="background:#EF4444;border:none;border-radius:8px;color:white;font-size:16px;cursor:pointer;padding:10px 8px;display:none;">×</button>
+          </div>
+        </div>
+        <button onclick="addItem()" style="background:none;border:1px dashed #334155;border-radius:8px;color:#3B82F6;font-size:13px;font-weight:600;cursor:pointer;padding:8px 16px;width:100%;margin-top:4px;">+ Add Item</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;">
+        <div class="form-section" style="margin-bottom:0">
+          <label class="form-label">Total Purchase Cost (AED)</label>
+          <input class="form-input" type="number" id="inv-buy" placeholder="0.00" step="0.01" inputmode="decimal" oninput="calcProfit()">
+        </div>
+        <div class="form-section" style="margin-bottom:0">
+          <label class="form-label">Total Sales Cost (AED)</label>
+          <input class="form-input" type="number" id="inv-sell" placeholder="0.00" step="0.01" inputmode="decimal" oninput="calcProfit()">
+        </div>
+        <div style="margin-bottom:0">
+          <div style="font-size:10px;font-weight:600;color:#64748B;margin-bottom:8px;letter-spacing:0.5px;">PROFIT (AED)</div>
+          <div id="profit-box" style="padding:14px 10px;background:#0F172A;border:1px solid #334155;border-radius:12px;text-align:center;font-size:18px;font-weight:800;color:#475569;min-height:52px;display:flex;align-items:center;justify-content:center;">—</div>
+        </div>
+      </div>
+      <button class="btn-submit" id="submit-btn" onclick="submitInvoice()">✅ Save Invoice</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="page-history" class="page">
+    <div class="staff-tab" id="history-staff-tab" style="display:none">
+      <button class="staff-btn active" onclick="switchHistoryStaff('NIYAS',this)" id="hist-tab-niyas">Niyas Babu</button>
+      <button class="staff-btn" onclick="switchHistoryStaff('FAISAL',this)" id="hist-tab-faisal">Faisal</button>
+    </div>
+    <div class="history-filters" id="history-filters">
+      <button class="filter-btn active" onclick="filterHistory('ALL',this)">All</button>
+      <button class="filter-btn" onclick="filterHistory('1',this)">Jan</button>
+      <button class="filter-btn" onclick="filterHistory('2',this)">Feb</button>
+      <button class="filter-btn" onclick="filterHistory('3',this)">Mar</button>
+      <button class="filter-btn" onclick="filterHistory('4',this)">Apr</button>
+      <button class="filter-btn" onclick="filterHistory('5',this)">May</button>
+      <button class="filter-btn" onclick="filterHistory('6',this)">Jun</button>
+      <button class="filter-btn" onclick="filterHistory('7',this)">Jul</button>
+      <button class="filter-btn" onclick="filterHistory('8',this)">Aug</button>
+      <button class="filter-btn" onclick="filterHistory('9',this)">Sep</button>
+      <button class="filter-btn" onclick="filterHistory('10',this)">Oct</button>
+      <button class="filter-btn" onclick="filterHistory('11',this)">Nov</button>
+      <button class="filter-btn" onclick="filterHistory('12',this)">Dec</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- MANAGEMENT -->
+  <div id="page-mgmt" class="page" style="display:none">
+    <div class="staff-tab">
+      <button class="staff-btn active" onclick="switchStaff('NIYAS',this)" id="tab-niyas">Niyas Babu</button>
+      <button class="staff-btn" onclick="switchStaff('FAISAL',this)" id="tab-faisal">Faisal</button>
+    </div>
+    <div id="mgmt-content"></div>
+  </div>
+
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">📊</span>Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('add',this)" id="nav-add">
+      <span class="nav-icon">➕</span>Add Invoice
+    </button>
+    <button class="nav-item" onclick="showPage('history',this)">
+      <span class="nav-icon">📋</span>History
+    </button>
+    <button class="nav-item" onclick="showPage('mgmt',this)" id="nav-mgmt" style="display:none">
+      <span class="nav-icon">👔</span>Management
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="credit" id="credit">by Noushad Omar</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJ8ar-8c3xqooa1YeWESol7AasqisX8ZRdx71HkrkdAKCVHjkGMl-6XlpHO_7vDA/exec";
+
+const PASSWORDS = { MANAGEMENT:'2523', NIYAS:'1111', FAISAL:'3333' };
+const SALARY = 2200;
+const TARGET_MULTIPLIER = 4;
+const COMMISSION_RATE = 0.25;
+const MONTHLY_TARGET = SALARY * TARGET_MULTIPLIER; // 8800
+
+let currentUser = null;
+let isManagement = false;
+let salesData = { NIYAS:[], FAISAL:[] };
+let viewingStaff = 'NIYAS';
+let currentHistoryFilter = 'ALL';
+
+// SPLASH
+setTimeout(() => {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('login-screen').classList.add('show');
+}, 1800);
+
+// Set today's date
+document.getElementById('inv-date').valueAsDate = new Date();
+
+function doLogin() {
+  const user = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  if (!user) { err.textContent='❌ Please select user.'; err.style.display='block'; return; }
+  if (PASSWORDS[user] !== pass) { err.style.display='block'; return; }
+  err.style.display='none';
+  currentUser = user;
+  isManagement = user === 'MANAGEMENT';
+
+  document.getElementById('login-screen').classList.remove('show');
+  document.getElementById('app-screen').classList.add('show');
+  document.getElementById('credit').style.color = '#334155';
+  document.getElementById('user-name-badge').textContent = user === 'MANAGEMENT' ? 'Management' : (user === 'NIYAS' ? 'Niyas Babu' : 'Faisal');
+
+  if (isManagement) {
+    document.getElementById('nav-mgmt').style.display = 'flex';
+    document.getElementById('nav-add').style.display = 'none';
+    loadAllData();
+  } else {
+    loadStaffData(currentUser);
+  }
+}
+
+function doLogout() {
+  currentUser = null; isManagement = false;
+  salesData = { NIYAS:[], FAISAL:[] };
+  document.getElementById('app-screen').classList.remove('show');
+  document.getElementById('login-screen').classList.add('show');
+  document.getElementById('credit').style.color = '#1E293B';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('nav-mgmt').style.display = 'none';
+  document.getElementById('nav-add').style.display = 'flex';
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display='none'; });
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+  const pg = document.getElementById('page-' + page);
+  pg.style.display = 'block';
+  pg.classList.add('active');
+  if(btn) btn.classList.add('active');
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'history') {
+    document.getElementById('history-staff-tab').style.display = isManagement ? 'flex' : 'none';
+    if (isManagement) {
+      document.querySelectorAll('#history-staff-tab .staff-btn').forEach(b => b.classList.remove('active'));
+      const activeId = viewingStaff === 'FAISAL' ? 'hist-tab-faisal' : 'hist-tab-niyas';
+      document.getElementById(activeId).classList.add('active');
+    }
+    renderHistory(currentHistoryFilter);
+  }
+  if (page === 'mgmt') renderMgmt(viewingStaff);
+}
+
+// LOAD DATA
+function loadStaffData(staff) {
+  const cb = 'cb_' + Date.now();
+  const script = document.createElement('script');
+  window[cb] = function(res) {
+    delete window[cb];
+    document.head.removeChild(script);
+    if (res.status === 'success') {
+      salesData[staff] = res.data || [];
+      renderDashboard();
+      renderHistory('ALL');
+      checkNotification(staff);
+    }
+  };
+  script.onerror = function() { delete window[cb]; document.head.removeChild(script); };
+  script.src = SCRIPT_URL + '?action=read&staff=' + staff + '&callback=' + cb;
+  document.head.appendChild(script);
+  setTimeout(() => { if(window[cb]) { delete window[cb]; try{document.head.removeChild(script);}catch(e){} renderDashboard(); } }, 8000);
+}
+
+function loadAllData() {
+  loadStaffData('NIYAS');
+  loadStaffData('FAISAL');
+  setTimeout(() => renderMgmt(viewingStaff), 2000);
+}
+
+// CALCULATIONS
+function getMonthData(staff, month, year) {
+  const now = new Date();
+  const m = month || now.getMonth() + 1;
+  const y = year || now.getFullYear();
+  return salesData[staff].filter(r => r.month == m && r.year == y);
+}
+
+function getMonthProfit(staff, month, year) {
+  return getMonthData(staff, month, year).reduce((a, r) => a + (r.profit || 0), 0);
+}
+
+function getCarryForward(staff) {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  let carry = 0;
+
+  // Check previous months this year
+  for (let i = 1; i < m; i++) {
+    const profit = getMonthProfit(staff, i, y);
+    if (profit < MONTHLY_TARGET) {
+      carry += MONTHLY_TARGET - profit;
+    }
+  }
+  return carry;
+}
+
+function getCommission(staff, month, year) {
+  const profit = getMonthProfit(staff, month, year);
+  const carry = getCarryForward(staff);
+  const effectiveTarget = MONTHLY_TARGET + carry;
+  const excess = Math.max(0, profit - effectiveTarget);
+  return excess * COMMISSION_RATE;
+}
+
+function getTotalProfit(staff) {
+  return salesData[staff].reduce((a, r) => a + (r.profit || 0), 0);
+}
+
+// DASHBOARD
+function renderDashboard() {
+  if (isManagement) {
+    renderMgmtDashboard();
+    return;
+  }
+
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  const monthProfit = getMonthProfit(currentUser, m, y);
+  const carry = getCarryForward(currentUser);
+  const effectiveTarget = MONTHLY_TARGET + carry;
+  const commission = getCommission(currentUser, m, y);
+  const pct = Math.min(100, Math.round((monthProfit / effectiveTarget) * 100));
+  const remaining = Math.max(0, effectiveTarget - monthProfit);
+  const totalProfit = getTotalProfit(currentUser);
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  let html = `
+    <div class="section-title">📊 ${months[m-1]} ${y} Overview</div>
+
+    ${commission > 0 ? `
+    <div class="commission-box">
+      <div class="label">💰 COMMISSION EARNED THIS MONTH</div>
+      <div class="amount">AED ${fmt(commission)}</div>
+      <div class="sub">Profit above target × 25%</div>
+    </div>` : `
+    <div class="target-box">
+      <div class="label">🎯 MONTHLY TARGET</div>
+      <div class="amount">AED ${fmt(effectiveTarget)}</div>
+      <div class="sub">${carry > 0 ? `Includes AED ${fmt(carry)} carry forward` : 'Base target: AED ' + fmt(MONTHLY_TARGET)}</div>
+    </div>`}
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">THIS MONTH PROFIT</div>
+        <div class="stat-value ${monthProfit >= effectiveTarget ? 'green' : 'blue'}">AED ${fmt(monthProfit)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">${monthProfit >= effectiveTarget ? 'EXCESS PROFIT' : 'REMAINING'}</div>
+        <div class="stat-value ${monthProfit >= effectiveTarget ? 'green' : 'red'}">AED ${fmt(monthProfit >= effectiveTarget ? monthProfit - effectiveTarget : remaining)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TOTAL INVOICES</div>
+        <div class="stat-value blue">${getMonthData(currentUser, m, y).length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">YEAR PROFIT</div>
+        <div class="stat-value gold">AED ${fmt(totalProfit)}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">Target Progress</span>
+          <span class="progress-pct">${pct}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${pct >= 100 ? 'green' : pct >= 60 ? 'gold' : 'blue'}" style="width:${pct}%"></div>
+        </div>
+      </div>
+      ${carry > 0 ? `<div style="font-size:12px;color:#F59E0B;margin-top:8px;">⚠️ Carry forward: AED ${fmt(carry)} from previous months</div>` : ''}
+    </div>`;
+
+  document.getElementById('staff-dashboard').innerHTML = html;
+  document.getElementById('mgmt-dashboard').style.display = 'none';
+  document.getElementById('staff-dashboard').style.display = 'block';
+}
+
+function renderMgmtDashboard() {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const niyasProfit = getMonthProfit('NIYAS', m, y);
+  const faisalProfit = getMonthProfit('FAISAL', m, y);
+  const niyasComm = getCommission('NIYAS', m, y);
+  const faisalComm = getCommission('FAISAL', m, y);
+  const niyasTarget = MONTHLY_TARGET + getCarryForward('NIYAS');
+  const faisalTarget = MONTHLY_TARGET + getCarryForward('FAISAL');
+
+  let html = `
+    <div class="section-title">👔 ${months[m-1]} ${y} Management View</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL PROFIT</div>
+        <div class="stat-value green">AED ${fmt(niyasProfit + faisalProfit)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TOTAL COMMISSION</div>
+        <div class="stat-value gold">AED ${fmt(niyasComm + faisalComm)}</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left:3px solid #3B82F6">
+      <div style="font-size:13px;font-weight:700;color:#3B82F6;margin-bottom:12px;">NIYAS BABU</div>
+      <div class="stats-grid" style="margin-bottom:10px">
+        <div><div style="font-size:11px;color:#64748B">Profit</div><div style="font-size:18px;font-weight:800;color:${niyasProfit>=niyasTarget?'#10B981':'#F59E0B'}">AED ${fmt(niyasProfit)}</div></div>
+        <div><div style="font-size:11px;color:#64748B">Target</div><div style="font-size:18px;font-weight:800;color:#94A3B8">AED ${fmt(niyasTarget)}</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${niyasProfit>=niyasTarget?'green':'blue'}" style="width:${Math.min(100,Math.round(niyasProfit/niyasTarget*100))}%"></div></div>
+      <div style="font-size:12px;color:#10B981;margin-top:8px">Commission: AED ${fmt(niyasComm)}</div>
+    </div>
+
+    <div class="card" style="border-left:3px solid #10B981">
+      <div style="font-size:13px;font-weight:700;color:#10B981;margin-bottom:12px;">FAISAL</div>
+      <div class="stats-grid" style="margin-bottom:10px">
+        <div><div style="font-size:11px;color:#64748B">Profit</div><div style="font-size:18px;font-weight:800;color:${faisalProfit>=faisalTarget?'#10B981':'#F59E0B'}">AED ${fmt(faisalProfit)}</div></div>
+        <div><div style="font-size:11px;color:#64748B">Target</div><div style="font-size:18px;font-weight:800;color:#94A3B8">AED ${fmt(faisalTarget)}</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${faisalProfit>=faisalTarget?'green':'blue'}" style="width:${Math.min(100,Math.round(faisalProfit/faisalTarget*100))}%"></div></div>
+      <div style="font-size:12px;color:#10B981;margin-top:8px">Commission: AED ${fmt(faisalComm)}</div>
+    </div>`;
+
+  document.getElementById('mgmt-dashboard').innerHTML = html;
+  document.getElementById('mgmt-dashboard').style.display = 'block';
+  document.getElementById('staff-dashboard').style.display = 'none';
+}
+
+// NOTIFICATION CHECK
+function checkNotification(staff) {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  const profit = getMonthProfit(staff, m, y);
+  const carry = getCarryForward(staff);
+  const effectiveTarget = MONTHLY_TARGET + carry;
+
+  const banner = document.getElementById('notif-banner');
+  const text = document.getElementById('notif-text');
+
+  if (profit < effectiveTarget) {
+    const shortfall = effectiveTarget - profit;
+    text.innerHTML = `⚠️ <strong>Target Alert:</strong> You need AED ${fmt(shortfall)} more profit this month to reach your target of AED ${fmt(effectiveTarget)}.${carry > 0 ? ` (Includes AED ${fmt(carry)} carry forward from previous months)` : ''} Keep pushing! 💪`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+// INVOICE
+function calcProfit() {
+  const buy = parseFloat(document.getElementById('inv-buy').value) || 0;
+  const sell = parseFloat(document.getElementById('inv-sell').value) || 0;
+  const box = document.getElementById('profit-box');
+
+  if (buy > 0 && sell > 0) {
+    const profit = sell - buy;
+    box.textContent = 'AED ' + fmt(profit);
+    box.style.color = profit >= 0 ? '#10B981' : '#EF4444';
+    box.style.borderColor = profit >= 0 ? '#10B981' : '#EF4444';
+    box.style.background = profit >= 0 ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+  } else {
+    box.textContent = '—';
+    box.style.color = '#475569';
+    box.style.borderColor = '#334155';
+    box.style.background = '#0F172A';
+  }
+}
+
+function addItem() {
+  const container = document.getElementById('items-container');
+  const rows = container.querySelectorAll('.item-row');
+  
+  // Show delete button on first row if more than 1
+  const newRow = document.createElement('div');
+  newRow.className = 'item-row';
+  newRow.style.cssText = 'display:grid;grid-template-columns:1fr 60px 32px;gap:8px;margin-bottom:8px;align-items:center;';
+  newRow.innerHTML = `
+    <input class="form-input" type="text" placeholder="Product name" style="padding:10px 12px;">
+    <input class="form-input" type="number" placeholder="Qty" min="1" inputmode="numeric" style="padding:10px 8px;text-align:center;">
+    <button onclick="removeItem(this)" style="background:#EF4444;border:none;border-radius:8px;color:white;font-size:18px;cursor:pointer;padding:8px;">×</button>
+  `;
+  container.appendChild(newRow);
+  
+  // Show delete on first row too
+  container.querySelector('.item-row button').style.display = 'block';
+}
+
+function removeItem(btn) {
+  const container = document.getElementById('items-container');
+  btn.closest('.item-row').remove();
+  const rows = container.querySelectorAll('.item-row');
+  if (rows.length === 1) {
+    rows[0].querySelector('button').style.display = 'none';
+  }
+}
+
+function getItemsString() {
+  const rows = document.querySelectorAll('#items-container .item-row');
+  const items = [];
+  rows.forEach(row => {
+    const name = row.querySelectorAll('input')[0].value.trim();
+    const qty = row.querySelectorAll('input')[1].value.trim();
+    if (name) {
+      items.push(name + (qty && qty !== '1' ? ' x' + qty : ''));
+    }
+  });
+  return items.join(', ');
+}
+
+function submitInvoice() {
+  const invNo = document.getElementById('inv-no').value.trim();
+  const date = document.getElementById('inv-date').value;
+  const item = getItemsString();
+  const buy = parseFloat(document.getElementById('inv-buy').value);
+  const sell = parseFloat(document.getElementById('inv-sell').value);
+
+  if (!invNo) { showToast('❌ Enter invoice number'); return; }
+  if (!date) { showToast('❌ Select date'); return; }
+  if (!buy || buy <= 0) { showToast('❌ Enter purchase cost'); return; }
+  if (!sell || sell <= 0) { showToast('❌ Enter sales cost'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = '⏳ Saving...'; btn.disabled = true;
+
+  const dateObj = new Date(date);
+  const profit = sell - buy;
+  const payload = {
+    staff: currentUser,
+    invoiceNo: invNo,
+    date: date,
+    item: item,
+    buyPrice: buy,
+    sellPrice: sell,
+    profit: profit,
+    month: dateObj.getMonth() + 1,
+    year: dateObj.getFullYear()
+  };
+
+  fetch(SCRIPT_URL, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify(payload)
+  }).then(() => {
+    const profit = sell - buy;
+    salesData[currentUser].push({
+      invoiceNo: invNo, date: date, item: item,
+      buyPrice: buy, sellPrice: sell, profit: profit,
+      month: dateObj.getMonth()+1, year: dateObj.getFullYear()
+    });
+    btn.textContent = '✅ Save Invoice'; btn.disabled = false;
+    resetForm();
+    showToast('✅ Invoice saved! Profit: AED ' + fmt(profit));
+    checkNotification(currentUser);
+    renderDashboard();
+  }).catch(() => {
+    // Image fallback
+    const params = new URLSearchParams(payload);
+    const img = new Image();
+    img.onload = img.onerror = function() {
+      const profit = sell - buy;
+      salesData[currentUser].push({
+        invoiceNo: invNo, date: date, item: item,
+        buyPrice: buy, sellPrice: sell, profit: profit,
+        month: dateObj.getMonth()+1, year: dateObj.getFullYear()
+      });
+      btn.textContent = '✅ Save Invoice'; btn.disabled = false;
+      resetForm();
+      showToast('✅ Invoice saved! Profit: AED ' + fmt(profit));
+      renderDashboard();
+    };
+    img.src = SCRIPT_URL + '?' + params.toString();
+  });
+}
+
+function resetForm() {
+  document.getElementById('inv-no').value = '';
+  document.getElementById('inv-buy').value = '';
+  document.getElementById('inv-sell').value = '';
+  document.getElementById('inv-date').valueAsDate = new Date();
+  calcProfit();
+  // Reset items
+  const container = document.getElementById('items-container');
+  container.innerHTML = `<div class="item-row" style="display:grid;grid-template-columns:1fr 60px 32px;gap:8px;margin-bottom:8px;align-items:center;">
+    <input class="form-input" type="text" placeholder="Product name" style="padding:10px 12px;">
+    <input class="form-input" type="number" placeholder="Qty" min="1" inputmode="numeric" style="padding:10px 8px;text-align:center;">
+    <button onclick="removeItem(this)" style="background:#EF4444;border:none;border-radius:8px;color:white;font-size:18px;cursor:pointer;padding:8px;display:none;">×</button>
+  </div>`;
+}
+
+// HISTORY
+function renderHistory(filter) {
+  const list = document.getElementById('history-list');
+  const staff = isManagement ? viewingStaff : currentUser;
+  let data = [...salesData[staff]].reverse();
+
+  if (filter !== 'ALL') {
+    data = data.filter(r => String(r.month) === filter);
+  }
+
+  if (data.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No invoices found</div></div>';
+    return;
+  }
+
+  list.innerHTML = data.map(r => `
+    <div class="invoice-card">
+      <div class="invoice-top">
+        <span class="invoice-no">${r.invoiceNo}</span>
+        <span class="invoice-date">${r.date}</span>
+      </div>
+      <div class="invoice-item">${r.item}</div>
+      <div class="invoice-bottom">
+        <div class="invoice-prices">Purchase: AED ${fmt(r.buyPrice)} · Sales: AED ${fmt(r.sellPrice)}</div>
+        <div class="invoice-profit">+AED ${fmt(r.profit)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function filterHistory(filter, btn) {
+  currentHistoryFilter = filter;
+  document.querySelectorAll('#history-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory(filter);
+}
+
+function switchHistoryStaff(staff, btn) {
+  viewingStaff = staff;
+  document.querySelectorAll('#history-staff-tab .staff-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory(currentHistoryFilter);
+}
+
+// MANAGEMENT
+function switchStaff(staff, btn) {
+  viewingStaff = staff;
+  document.querySelectorAll('.staff-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMgmt(staff);
+}
+
+function renderMgmt(staff) {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const profit = getMonthProfit(staff, m, y);
+  const carry = getCarryForward(staff);
+  const effectiveTarget = MONTHLY_TARGET + carry;
+  const commission = getCommission(staff, m, y);
+  const pct = Math.min(100, Math.round((profit/effectiveTarget)*100));
+  const data = getMonthData(staff, m, y);
+
+  let html = `
+    <div class="section-title">${staff === 'NIYAS' ? 'Niyas Babu' : 'Faisal'} · ${months[m-1]} ${y}</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">MONTH PROFIT</div><div class="stat-value ${profit>=effectiveTarget?'green':'gold'}">AED ${fmt(profit)}</div></div>
+      <div class="stat-card"><div class="stat-label">TARGET</div><div class="stat-value blue">AED ${fmt(effectiveTarget)}</div></div>
+      <div class="stat-card"><div class="stat-label">COMMISSION</div><div class="stat-value gold">AED ${fmt(commission)}</div></div>
+      <div class="stat-card"><div class="stat-label">INVOICES</div><div class="stat-value blue">${data.length}</div></div>
+    </div>
+    <div class="card">
+      <div class="progress-header"><span class="progress-label">Target Progress</span><span class="progress-pct">${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill ${pct>=100?'green':pct>=60?'gold':'blue'}" style="width:${pct}%"></div></div>
+      ${carry > 0 ? `<div style="font-size:12px;color:#F59E0B;margin-top:8px">⚠️ Carry forward: AED ${fmt(carry)}</div>` : ''}
+    </div>`;
+
+  // Monthly breakdown
+  html += `<div class="section-title" style="margin-top:8px">Monthly Breakdown</div>`;
+  for (let i = 1; i <= m; i++) {
+    const mp = getMonthProfit(staff, i, y);
+    const mc = getCommission(staff, i, y);
+    html += `<div class="card" style="padding:14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:white">${months[i-1]} ${y}</div>
+          <div style="font-size:11px;color:#64748B">${getMonthData(staff,i,y).length} invoices</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:800;color:${mp>=MONTHLY_TARGET?'#10B981':'#F59E0B'}">AED ${fmt(mp)}</div>
+          ${mc > 0 ? `<div style="font-size:11px;color:#10B981">Commission: AED ${fmt(mc)}</div>` : `<div style="font-size:11px;color:#EF4444">No commission</div>`}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('mgmt-content').innerHTML = html;
+}
+
+function fmt(n) {
+  return parseFloat(n||0).toLocaleString('en-AE',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init pages display
+document.querySelectorAll('.page').forEach(p => { if(!p.classList.contains('active')) p.style.display='none'; });
+</script>
+</body>
+</html>
